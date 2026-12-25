@@ -1,24 +1,35 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>STK</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#20225c">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#000000">
 <style>
-:root{color-scheme:light dark;--bg:#f2f4fa;--card:#fff;--ink:#20225c;--dim:#676a8c;--off:#dfe2ee;--on:#0e9c88;--fire:#f5a300}
-@media(prefers-color-scheme:dark){:root{--bg:#121333;--card:#1c1e47;--ink:#eef0ff;--dim:#a4a7cc;--off:#34376a}}
-*{box-sizing:border-box}body{margin:0 auto;max-width:760px;padding:16px 16px 90px;background:var(--bg);color:var(--ink);font:16px 'Bricolage Grotesque',system-ui,sans-serif}
-h1{font-size:2.6rem;margin:8px 0;font-weight:800}h2{font-size:1.2rem}
-input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--off);border-radius:8px;padding:9px 12px}
-button{cursor:pointer;font-weight:600}.main{background:var(--ink);color:var(--bg)}
+:root{color-scheme:dark;--card:#1c1c1e;--fill:#2c2c2e;--line:#38383a;--dim:#8e8e93;--blue:#0a84ff;--green:#30d158;--orange:#ff9f0a;--red:#ff453a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;max-width:680px;padding:calc(20px + env(safe-area-inset-top)) 20px 120px;background:#000;color:#f5f5f7;font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.brand{font-size:13px;font-weight:600;letter-spacing:.2em;color:var(--dim)}
+#msg{float:right;font-size:12px;color:var(--dim)}
+h1{font-size:34px;letter-spacing:-.02em;margin:0}h2{font-size:17px;font-weight:600;margin:0}small{color:var(--dim);font-size:13px}
+input,select,button{font:inherit;color:inherit;border:0;border-radius:10px;background:var(--fill);padding:10px 14px;min-height:40px}
+input[type=checkbox]{min-height:0;accent-color:var(--blue)}
+button{cursor:pointer;font-weight:500;color:var(--blue);transition:opacity .15s}button:active{opacity:.5}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.main{background:var(--blue);color:#fff}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1;min-width:150px}
-article{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
-.n{font-size:2rem;font-weight:800;color:var(--fire)}small{color:var(--dim)}
-.stack{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin:10px 0}
-.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:3px;overflow-x:auto}
-i{height:14px;border-radius:3px;background:var(--off)}.heat i{height:11px}i.ok{background:var(--on)}i.part{background:var(--fire)}i.skip{background:var(--dim)}i.miss{background:#d9536f}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:8px;padding:10px;background:var(--card)}
-dialog{background:var(--bg);color:var(--ink);border:0;border-radius:14px;width:min(420px,94vw)}dialog .row{margin:8px 0}
-#msg{color:var(--dim);min-height:1.2em}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 16px}
+article{background:var(--card);border-radius:18px;padding:18px;margin:12px 0}
+.ring{width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--fill) 0);-webkit-mask:radial-gradient(farthest-side,#0000 76%,#000 78%);mask:radial-gradient(farthest-side,#0000 76%,#000 78%)}
+.num{text-align:right;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}.num small{display:block;font-weight:400}
+.stack{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin:16px 0 8px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,10px);grid-auto-columns:10px;gap:3px;overflow-x:auto;margin:16px 0 8px}
+i{height:5px;border-radius:3px;background:var(--fill)}.heat i{height:10px}i.ok{background:var(--green)}i.part{background:var(--orange)}i.skip{background:#636366}i.miss{background:var(--red)}
+.act{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.act button:not(.main){background:none;padding:8px 10px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:2px;padding:5px;border-radius:18px;background:#1c1c1ecc;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--line);white-space:nowrap}
+nav button{background:none;color:var(--dim)}nav .on{background:var(--fill);color:#fff}nav .main{color:#fff}
+dialog{background:var(--card);color:inherit;border:1px solid var(--line);border-radius:22px;width:min(440px,94vw);padding:22px}dialog::backdrop{background:#000a;backdrop-filter:blur(8px)}dialog .row{margin:12px 0}
+progress{display:block;width:100%;height:6px;margin:6px 0 10px;accent-color:var(--blue)}
+textarea{width:100%;min-height:110px;font:inherit;color:inherit;background:var(--fill);border:0;border-radius:10px;padding:12px;margin-bottom:8px}
+header input{margin-left:auto}nav button{padding:10px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin-top:12px}.cal button{padding:0;color:#fff}.cal .ok{background:#1f7a3a}.cal .part{background:#8a5a0a}.cal .miss{background:#8f2a24}.cal button:disabled{opacity:.3}
 </style></head><body>
-<h1>STK</h1><div id="msg" role="status">Loading STK…</div><main id="app"></main><dialog id="dlg"></dialog>
+<div><span class="brand">STK</span><span id="msg" role="status">Loading STK…</span></div><main id="app"></main><dialog id="dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="app.js"></script></body></html>
