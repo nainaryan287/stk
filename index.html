@@ -31,6 +31,7 @@ header input{margin-left:auto}nav button{padding:10px 11px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin-top:12px}.cal button{padding:0;color:#fff}.cal .ok{background:#1f7a3a}.cal .part{background:#8a5a0a}.cal .miss{background:#8f2a24}.cal button:disabled{opacity:.3}
 #wheel{width:150px;height:150px;border-radius:50%;touch-action:none;cursor:crosshair;background:radial-gradient(closest-side,#fff,#fff0),conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}dialog{max-height:90vh;overflow:auto}
 @media print{nav,header button,header input,#msg{display:none}}
+.chart{display:flex;align-items:end;gap:5px;height:90px;margin-top:10px}.chart b{flex:1;min-height:3px;border-radius:4px;background:var(--blue)}
 </style></head><body>
 <div><span class="brand">STK</span><span id="msg" role="status">Loading STK…</span></div><main id="app"></main><dialog id="dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
