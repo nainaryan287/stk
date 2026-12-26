@@ -143,6 +143,23 @@ setInterval(async()=>{
     localStorage.setItem(key,1);reg.showNotification('STK',{body:`${a.name} is still open today.`,icon:'icon.svg',tag:key});
   }
 },60000);
+function accent(v){
+  const s=document.documentElement.style;
+  if(!v){s.removeProperty('--blue');s.removeProperty('--on');return}
+  const[h,sat]=v,l=Math.max(.58,1-sat/2),a=Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};
+  s.setProperty('--blue',`hsl(${h} 100% ${l*100}%)`);
+  s.setProperty('--on',.2126*f(0)+.7152*f(8)+.0722*f(4)>.55?'#000':'#fff');
+}
+try{accent(JSON.parse(localStorage.getItem('stk:accent')))}catch{}
+if($('.brand'))$('.brand').textContent='STK v6';
+const focusKey=()=>'stk:f:'+uid,focus=()=>{try{return JSON.parse(localStorage.getItem(focusKey()))}catch{return null}};
+function tick(){
+  const f=uid&&focus();if(!f)return;const left=Math.ceil((f.end-Date.now())/1000);
+  if(left>0){const b=$('[data-end]');if(b)b.textContent=`Cancel ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;return}
+  localStorage.removeItem(focusKey());
+  if(db.activities.some(a=>a.id===f.id)){change('upsert','logs',{id:crypto.randomUUID(),user_id:uid,activity_id:f.id,day:f.day,kind:'log',value:f.min,created_at:new Date().toISOString()});say('Focus session complete')}
+}
+setInterval(tick,1000);
 function render(){
   if(!uid)return;
   let done=0,due=0;const t=timers();
@@ -154,7 +171,7 @@ function render(){
     return`<article data-id="${a.id}"><div class="row"><div class="ring" style="--p:${p};--c:${c}"></div><div class="grow"><h2>${esc(a.name)}</h2><small>${a.category?esc(a.category)+', ':''}${sum} of ${max?'max ':''}${r.target} ${esc(a.unit)}</small></div><div class="num">${s.cur}<small>${s.unit} streak</small></div></div>
     <div class="${view==='history'?'heat':'stack'}">${blocks(a,s.logs,view==='history'?364:14)}</div>
     <small>Best ${s.best} ${s.unit}s. Consistency ${s.rate}%.${quota(r)?` Aim: ${r.times} days per ${r.per}.`:r.freeze?` Freezes left this month: ${s.freeze}.`:''}</small>${a.rules.at(-1).goal?`<div><small>Goal: ${s.total} of ${a.rules.at(-1).goal} ${esc(a.unit)}</small><progress max="${a.rules.at(-1).goal}" value="${s.total}"></progress></div>`:''}<div class="row act">
-    ${early?'<small class="grow">Not started on this date.</small>':`<button class="main" data-do="log">${r.target==1&&!max?'Mark done':'Add entry'}</button>${t[a.id]?`<button data-do="timer" data-since="${t[a.id]}">Stop ${clock(t[a.id])}</button>`:timer?'<button data-do="timer">Start timer</button>':''}<button data-do="skip">${e.some(x=>x.kind==='skip')?'Remove rest':'Rest day'}</button>${e.length?'<button data-do="undo">Undo</button>':''}`}
+    ${early?'<small class="grow">Not started on this date.</small>':`<button class="main" data-do="log">${r.target==1&&!max?'Mark done':'Add entry'}</button>${t[a.id]?`<button data-do="timer" data-since="${t[a.id]}">Stop ${clock(t[a.id])}</button>`:timer?'<button data-do="timer">Start timer</button>':''}${timer?focus()?.id===a.id?'<button data-do="focus" data-end>Cancel</button>':'<button data-do="focus">Focus</button>':''}<button data-do="skip">${e.some(x=>x.kind==='skip')?'Remove rest':'Rest day'}</button>${e.length?'<button data-do="undo">Undo</button>':''}`}
     <button data-do="edit">Edit</button></div></article>`}).join('');
   const title=view==='history'?'History':view==='insights'?'Insights':view==='calendar'?'Calendar':view==='journal'?'Journal':view==='archive'?'Archive':day===today()?'Today':date(day).toLocaleDateString(undefined,{day:'numeric',month:'long'});
   app.innerHTML=`<header><div><small>${date(day).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</small><h1>${title}</h1>${view==='today'&&due?`<small>${done} of ${due} complete</small>`:''}</div><input type="date" id="day" aria-label="Date" value="${day}" max="${today()}"><button data-do="more">More</button></header>`+
@@ -195,14 +212,18 @@ async function restore(file){
   }catch(e){say('Restore failed: '+e.message)}
 }
 function account(){
-  dlg.innerHTML=`<form method="dialog"><h2>More</h2><div class="row"><button value="hist">Year history</button><button value="bell">Turn on reminders</button><button value="arch">Archived activities</button><button value="exp">Export JSON backup</button><button value="csv">Export CSV</button><button value="sync">Sync now</button><button value="out">Sign out</button><button value="x">Close</button></div><div class="row"><label>Vacation or sick from <input type="date" name="vf"></label><label>to <input type="date" name="vt"></label><button value="vac">Add rest days</button></div><small>Reminders only arrive while STK is open.</small><div class="row"><label>Restore from backup <input type="file" accept=".json"></label></div></form>`;
+  dlg.innerHTML=`<form method="dialog"><h2>More</h2><div class="row"><button value="hist">Year history</button><button value="bell">Turn on reminders</button><button value="arch">Archived activities</button><button value="exp">Export JSON backup</button><button value="csv">Export CSV</button><button value="sync">Sync now</button><button value="out">Sign out</button><button value="x">Close</button></div><div class="row"><label>Vacation or sick from <input type="date" name="vf"></label><label>to <input type="date" name="vt"></label><button value="vac">Add rest days</button></div><div class="row"><div id="wheel" role="img" aria-label="Accent colour wheel"></div><div><small>Accent colour</small><br><button type="button" id="plain">Default blue</button></div></div><div class="row"><button value="pdf">Print or save PDF report</button></div><small>Reminders only arrive while STK is open.</small><div class="row"><label>Restore from backup <input type="file" accept=".json"></label></div></form>`;
   dlg.returnValue='';
+  const w=dlg.querySelector('#wheel'),pick=e=>{const b=w.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,v=[Math.round((Math.atan2(x,-y)*180/Math.PI+360)%360),Math.min(1,Math.hypot(x,y)/(b.width/2||1))];accent(v);localStorage.setItem('stk:accent',JSON.stringify(v))};
+  w.onpointerdown=e=>{w.setPointerCapture?.(e.pointerId);pick(e)};w.onpointermove=e=>{if(e.buttons)pick(e)};
+  dlg.querySelector('#plain').onclick=()=>{localStorage.removeItem('stk:accent');accent()};
   dlg.querySelector('[type=file]').onchange=e=>{const f=e.target.files[0];if(f&&confirm('Restore this backup? Entries with the same ID are overwritten.')){dlg.close();restore(f)}};
   dlg.onclose=async()=>{const v=dlg.returnValue;
     const f=dlg.querySelector('form');
     if(v==='vac')restDays(f.vf.value,f.vt.value);
     if(v==='hist'){view='history';render()}
     if(v==='bell')say(window.Notification?await Notification.requestPermission()==='granted'?'Reminders on':'Notifications are blocked.':'Notifications are not supported here.');
+    if(v==='pdf'){view='insights';render();setTimeout(()=>print(),200)}
     if(v==='arch'){view='archive';render()}
     if(v==='exp')download(`stk-backup-${today()}.json`,JSON.stringify({activities:db.activities,logs:db.logs,journal:db.journal},null,2),'application/json');
     if(v==='csv'){const q=s=>`"${String(s??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`;
@@ -222,6 +243,10 @@ app.onclick=async e=>{
   if(k==='new')return edit();if(k==='more')return account();if(!k)return;if(k==='edit')return edit(a);
   if(k==='timer'){const t=timers(),s=t[a.id];if(s)delete t[a.id];else t[a.id]=Date.now();try{localStorage.setItem('stk:t:'+uid,JSON.stringify(t))}catch{return say('Timer needs device storage.')}
     if(s)change('upsert','logs',{id:crypto.randomUUID(),user_id:uid,activity_id:a.id,day:iso(new Date(s)),kind:'log',value:Math.round((Date.now()-s)/6000)/10,created_at:new Date().toISOString()});else render();return}
+  if(k==='focus'){const f=focus();if(f?.id===a.id){localStorage.removeItem(focusKey());return render()}
+    if(f)return say('Another focus session is running.');
+    const min=await ask('Focus for how many minutes?');if(!(min>0))return;
+    localStorage.setItem(focusKey(),JSON.stringify({id:a.id,min,day:today(),end:Date.now()+min*6e4}));render();return tick()}
   const es=db.logs.filter(l=>l.activity_id===a.id&&l.day===day).sort((x,y)=>(x.created_at||'').localeCompare(y.created_at||''));
   const add=(kind,value)=>change('upsert','logs',{id:crypto.randomUUID(),user_id:uid,activity_id:a.id,day,kind,value,created_at:new Date().toISOString()});
   if(k==='undo')return change('delete','logs',es.at(-1));
@@ -253,4 +278,4 @@ sb.auth.onAuthStateChange((ev,s)=>setTimeout(async()=>{
 }));
 addEventListener('online',()=>sync(true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(true)});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
